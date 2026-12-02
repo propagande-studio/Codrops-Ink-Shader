@@ -6,7 +6,7 @@ _The organic, paper-textured shader of the Propagande portfolio, taken apart sta
 
 [Article on Codrops](https://tympanus.net/codrops/?p=)
 
-[Demo](https://tympanus.net/Tutorials/InkShader/)
+[Demo](https://tympanus.net/Demos/InkShader/)
 
 ## Installation
 

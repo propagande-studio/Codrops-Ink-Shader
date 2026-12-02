@@ -8,7 +8,7 @@ import { scssTokensPlugin } from "./scripts/vite/scss-tokens.ts";
 const app = (path: string) => fileURLToPath(new URL(`./app/${path}`, import.meta.url));
 
 export default defineConfig({
-    // Relative asset URLs: the build works from any folder (tympanus.net/Tutorials/...).
+    // Relative asset URLs: the build works from any folder (tympanus.net/Demos/...).
     base: "./",
 
     resolve: {
