@@ -105,10 +105,19 @@ const MIN_HUE_DISTANCE = 1 / 3 - 0.001;
 // Against black or white, a hue needs this contrast ratio: not blue on black, nor yellow on white.
 const MIN_CONTRAST_RATIO = 3;
 // The ink sits mostly at both ends of the gradient: the paper and the ink colours fill them, flat.
-const PAPER_END: [number, number] = [0.25, 0.4];
-const INK_START: [number, number] = [0.55, 0.7];
+// Drawn around 20% and 80% (`aroundStep`), so the steps sit towards the ends rather than packed in the middle.
+const PAPER_END = 0.2;
+const INK_START = 0.8;
+const STEP_SPREAD = 0.15;
 const MAX_ACCENTS = 2;
 const HIGH_CONTRAST_HARD_STEP = 0.5;
+// Chance that a high-contrast gradient is smooth: no hard step, no flat accent, a glow around the shapes.
+const HIGH_CONTRAST_SMOOTH = 2 / 3;
+// Stops added between two hues of a smooth gradient, along the wheel: the blend stays pure instead of going through grey.
+const HUE_STEPS = 4;
+
+/** `center` give or take `STEP_SPREAD`, more often near `center` (the sum of two draws: a triangle). */
+const aroundStep = (center: number) => center + (Math.random() + Math.random() - 1) * STEP_SPREAD;
 
 function contrasted(a: Swatch, b: Swatch) {
     if (a.hue !== null && b.hue !== null) {
@@ -121,7 +130,8 @@ function contrasted(a: Swatch, b: Swatch) {
 
 /**
  * Pure colours, black and white: two contrasted colours fill the paper and the ink ends, flat, and up to two accents in
- * between, which the ink only crosses at the edges of the shapes, draw outlines. Steps are often hard.
+ * between, which the ink only crosses at the edges of the shapes, draw outlines. Steps are often hard; two thirds of the
+ * gradients are smooth instead (see `smoothGradient`).
  */
 function highContrastGradient(): GradientStop[] {
     let paper: Swatch, ink: Swatch;
@@ -135,9 +145,12 @@ function highContrastGradient(): GradientStop[] {
     colors.push(ink);
 
     // Each colour is flat from its start to its end, the gaps between them are blends, closed by a hard step.
-    const paperEnd = P.Rand.range(...PAPER_END);
-    const inkStart = P.Rand.range(...INK_START);
-    const inner = Array.from({ length: 2 * (colors.length - 2) }, () => P.Rand.range(paperEnd, inkStart)).sort((a, b) => a - b);
+    const paperEnd = aroundStep(PAPER_END);
+    const inkStart = aroundStep(INK_START);
+    // The accents' steps lean towards the ends too: an arcsine draw, more likely near `paperEnd` and `inkStart` than in the middle.
+    const inner = Array.from({ length: 2 * (colors.length - 2) }, () => P.Lerp(paperEnd, inkStart, 0.5 - 0.5 * Math.cos(Math.PI * Math.random()))).sort(
+        (a, b) => a - b,
+    );
     const bounds = [0, paperEnd, ...inner, inkStart, 1];
     // A blend between two hues goes through grey (yellow to blue is olive): only black and white blend.
     for (let i = 1; i < colors.length; i++) {
@@ -145,10 +158,33 @@ function highContrastGradient(): GradientStop[] {
         if (hues || Math.random() < HIGH_CONTRAST_HARD_STEP) bounds[2 * i] = bounds[2 * i - 1]!;
     }
 
+    // Drawn last, so the gradients that are not smooth stay the same for a given seed.
+    if (Math.random() < HIGH_CONTRAST_SMOOTH) return smoothGradient(colors, paperEnd, inkStart);
+
     return colors.flatMap((color, i) => [
         { value: color.value, position: bounds[2 * i]! },
         { value: color.value, position: bounds[2 * i + 1]! },
     ]);
+}
+
+/** The paper and the ink flat at the ends, the accents single stops evenly between them, every step a blend (around the wheel between two hues). */
+function smoothGradient(colors: Swatch[], paperEnd: number, inkStart: number): GradientStop[] {
+    const positions = colors.map((_, i) => (i === colors.length - 1 ? inkStart : paperEnd + ((inkStart - paperEnd) * i) / (colors.length - 1)));
+    const stops: GradientStop[] = [{ value: colors[0]!.value, position: 0 }];
+    colors.forEach((color, i) => {
+        const previous = colors[i - 1];
+        if (previous && previous.hue !== null && color.hue !== null) {
+            // The shorter way around the wheel.
+            const turn = ((color.hue - previous.hue + 1.5) % 1) - 0.5;
+            for (let k = 1; k < HUE_STEPS; k++) {
+                const t = k / HUE_STEPS;
+                stops.push({ value: hex((previous.hue + turn * t + 1) % 1, 1, 0.5), position: P.Lerp(positions[i - 1]!, positions[i]!, t) });
+            }
+        }
+        stops.push({ value: color.value, position: positions[i]! });
+    });
+    stops.push({ value: colors.at(-1)!.value, position: 1 });
+    return stops;
 }
 
 /** A random cubic bezier: `x` of the handles in 0..1 (so it stays a function), `y` free to overshoot a little. */
@@ -201,4 +237,27 @@ export function generateVariant(highContrastChance = HIGH_CONTRAST_CHANCE): Vari
     };
     if (Math.random() < highContrastChance) variant.gradient = highContrastGradient();
     return variant;
+}
+
+/** mulberry32: the same seed always gives the same variant, in the page (`inkSeed()`) as in the render page (`render.html?seed=`). */
+function seeded(seed: number) {
+    let a = seed >>> 0;
+    return () => {
+        a = (a + 0x6d2b79f5) >>> 0;
+        let t = a;
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+}
+
+/** The variant of `seed`: `generateVariant` draws from `Math.random`, swapped for a seeded generator while it runs. */
+export function generateSeededVariant(seed: number, highContrastChance?: number): Variant {
+    const random = Math.random;
+    Math.random = seeded(seed);
+    try {
+        return generateVariant(highContrastChance);
+    } finally {
+        Math.random = random;
+    }
 }

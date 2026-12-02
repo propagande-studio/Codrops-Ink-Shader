@@ -11,7 +11,7 @@ import { provideUniforms } from "~/lib/Three/useUniforms";
 import { InkShader } from "../InkStage/InkShader";
 import { POINTS } from "../InkStage/points";
 import { PrePass } from "../InkStage/PrePass";
-import { generateVariant } from "../InkStage/variant";
+import { generateSeededVariant } from "../InkStage/variant";
 import { provideStages, useStages, type Stage } from "../InkStage/Stages";
 import { VoronoiPoint } from "../InkStage/VoronoiPoint";
 import { layoutStages, tileSize, visibleStages, type Direction, type Layout, type Placement } from "./layoutStages";
@@ -102,6 +102,8 @@ export class InkSteps extends Scoped<{ parent: Readonly<ShallowRef<HTMLElement |
     /** Where the graph is, in CSS pixels: the tiles drawn in the canvas follow it. */
     declare pan: Vector2;
     declare sized: boolean;
+    /** The seed of the last generated variant, `null` while the default one is shown: see `inkSeed`. */
+    declare variantSeed: number | null;
 
     protected $setup() {
         const { parent } = this.$props;
@@ -109,6 +111,17 @@ export class InkSteps extends Scoped<{ parent: Readonly<ShallowRef<HTMLElement |
         this.zoomed = shallowRef(null);
         this.hovered = shallowRef(null);
         onScopeDispose(() => clearTimeout(this.returnTimer));
+        this.variantSeed = null;
+
+        // `inkSeed()` in the console prints the seed of the variant shown, to render it again with the ShaderShowcase.
+        const inkSeed = () => {
+            console.log(this.variantSeed === null ? "Default variant: no seed (generate one with G)." : `Variant seed: ${this.variantSeed}`);
+            return this.variantSeed;
+        };
+        Object.assign(window, { inkSeed });
+        onScopeDispose(() => {
+            if ((window as { inkSeed?: unknown }).inkSeed === inkSeed) delete (window as { inkSeed?: unknown }).inkSeed;
+        });
         this.pan = new Vector2();
 
         this.renderer = new ScopedWebGPURenderer({ parent });
@@ -191,7 +204,8 @@ export class InkSteps extends Scoped<{ parent: Readonly<ShallowRef<HTMLElement |
 
     /** A new arrangement of the points, a new gradient map and new hatching, new masks and new mixing operators: both change at once. */
     generate() {
-        const { points, gradient, stroke, masks, modes, seed } = generateVariant();
+        this.variantSeed = Math.floor(Math.random() * 1e6);
+        const { points, gradient, stroke, masks, modes, seed } = generateSeededVariant(this.variantSeed);
         this.points.forEach((point, i) => point.set(points[i]!));
         this.shader.setGradient(gradient);
         this.shader.setStroke(stroke);
