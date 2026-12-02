@@ -1,0 +1,48 @@
+// Auto-generated — do not edit manually
+@use "./responsive" as *;
+
+$font-display: "Helvetica Now Display", helvetica, arial, sans-serif;
+$font-text: "Helvetica Now Text", helvetica, arial, sans-serif;
+$font-mono: ui-monospace, Menlo, Consolas, monospace;
+$typo-names: (h1, body, mono, mono-caps);
+
+@mixin typo-h1 {
+    font-family: $font-display;
+    font-size: 3.2rem;
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -0.04em;
+
+    @include layout-lg {
+        font-size: 8rem;
+        letter-spacing: -0.03em;
+    }
+}
+
+@mixin typo-body {
+    font-family: $font-display;
+    font-size: 1.6rem;
+    font-weight: 400;
+    line-height: 1.2;
+    letter-spacing: -0.05em;
+
+    @include layout-lg {
+        font-size: 2rem;
+    }
+}
+
+@mixin typo-mono {
+    font-family: $font-mono;
+    font-size: 1.2rem;
+    font-weight: 400;
+    line-height: 1.4;
+}
+
+@mixin typo-mono-caps {
+    font-family: $font-mono;
+    font-size: 1.2rem;
+    font-weight: 400;
+    line-height: 1.4;
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+}

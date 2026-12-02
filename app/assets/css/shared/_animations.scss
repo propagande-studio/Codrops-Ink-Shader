@@ -1,0 +1,30 @@
+@use "./mixins" as *;
+@use "./responsive" as *;
+@use "./colors" as *;
+@use "./eases" as *;
+
+@mixin text-underline {
+    &::after {
+        position: absolute;
+        inset-block-start: 100%;
+        inset-inline-start: 0;
+        inline-size: 100%;
+        block-size: 1px;
+        pointer-events: none;
+        content: "";
+        background: $off-white;
+        transform: scale3d(0, 1, 1);
+        transform-origin: right;
+        transition: transform 0.4s $ease-out-quart;
+        will-change: transform;
+    }
+
+    @include can-hover {
+        &:hover {
+            &::after {
+                transform: scale3d(1, 1, 1);
+                transform-origin: left;
+            }
+        }
+    }
+}

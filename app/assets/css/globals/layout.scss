@@ -1,0 +1,11 @@
+@use "sass:map";
+@use "~/assets/css/shared" as *;
+
+.container {
+    @include px-layout;
+
+    @include layout-3xl {
+        max-inline-size: map.get($breakpoints, "3xl");
+        margin: 0 auto;
+    }
+}

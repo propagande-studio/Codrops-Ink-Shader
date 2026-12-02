@@ -1,0 +1,9 @@
+{
+    "extends": "@vue/tsconfig/tsconfig.dom.json",
+    "compilerOptions": {
+        "types": ["node", "vite/client"],
+        "paths": { "~/*": ["./app/*"] },
+        "noUncheckedIndexedAccess": true
+    },
+    "include": ["app/**/*.ts", "app/**/*.vue", "scripts/**/*.ts", "vite.config.ts", "eslint.config.mjs"]
+}

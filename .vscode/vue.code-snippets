@@ -1,0 +1,54 @@
+{
+    "Vue Template Custom": {
+        "scope": "vue",
+        "prefix": "customtemplate",
+        "body": [
+            "<template>",
+            "    <div class=\"$1\">",
+            "<!-- content -->",
+            "        $2",
+            "    </div>",
+            "</template>",
+            "",
+            "<script setup lang=\"ts\">",
+            "",
+            "</script>",
+            "",
+            "<style lang=\"scss\" scoped></style>",
+        ],
+    },
+    "Vue Template Custom Page": {
+        "scope": "vue",
+        "prefix": "customtemplatepage",
+        "body": [
+            "<template>",
+            "    <div class=\"page-$1\">",
+            "        $2",
+            "    </div>",
+            "</template>",
+            "",
+            "<script setup lang=\"ts\">",
+            "//",
+            "</script>",
+            "",
+            "<style  lang=\"scss\" scoped></style>",
+        ],
+    },
+    "NuxtImage": {
+        "scope": "",
+        "prefix": "ni",
+        "body": ["<NuxtImg :src=\"$1\" :alt=\"\" />"],
+    },
+
+    "NuxtLink": {
+        "scope": "",
+        "prefix": "nl",
+        "body": ["<NuxtLink :to=\"$1\">$2</NuxtLink>"],
+    },
+
+    "UntilLG": {
+        "scope": "",
+        "prefix": "llg",
+        "body": ["@include layout-until-lg {", "\t$1", "}"],
+    },
+}

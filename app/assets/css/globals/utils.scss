@@ -1,0 +1,30 @@
+@use "../shared" as *;
+
+.will-animate {
+    opacity: 0;
+}
+
+.xs-only {
+    display: block;
+
+    @include layout-lg {
+        display: none !important;
+    }
+}
+
+.lg-only {
+    display: none;
+
+    @include layout-lg {
+        display: block !important;
+    }
+}
+
+.sr-only:not(:focus, :active) {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    white-space: nowrap;
+    clip-path: inset(50%);
+}

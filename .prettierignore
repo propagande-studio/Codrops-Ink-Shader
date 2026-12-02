@@ -1,0 +1,10 @@
+public
+dist
+node_modules
+package-lock.json
+
+# Generated from app/config/theme/*.ts: keep the generator's output unchanged.
+app/assets/css/shared/_breakpoints.scss
+app/assets/css/shared/_colors.scss
+app/assets/css/shared/_spacing.scss
+app/assets/css/shared/_typography.scss

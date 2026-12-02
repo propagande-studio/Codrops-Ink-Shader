@@ -1,0 +1,145 @@
+// Fills the viewport and does not scroll: the graph is dragged (see usePan), which writes its transform.
+.steps {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    touch-action: none;
+    cursor: grab;
+    user-select: none;
+
+    &.is-dragging,
+    &.is-dragging .zoom {
+        cursor: grabbing;
+    }
+}
+
+.graph {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+}
+
+// Behind the graph: it is the background, the pointer goes through to the viewport.
+.canvas {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+// Readable on any background.
+.links {
+    position: absolute;
+    inset: 0;
+    mix-blend-mode: difference;
+    fill: none;
+    stroke: $white;
+    stroke-opacity: 0.8;
+    stroke-width: 1.5;
+}
+
+.label {
+    @include typo-mono;
+
+    position: absolute;
+    padding: 4px 6px;
+    color: $white;
+    white-space: nowrap;
+    background-color: $black;
+}
+
+// A vertical graph has narrow tiles: the labels wrap to their width (`max-inline-size`), on two lines at most.
+.is-vertical .label {
+    white-space: normal;
+}
+
+.zoom {
+    position: absolute;
+    padding: 0;
+    cursor: zoom-in;
+    background: none;
+    border: 0;
+
+    &:focus-visible {
+        outline: 2px solid currentcolor;
+        outline-offset: 2px;
+    }
+
+    &:focus-visible .badge {
+        opacity: 1;
+    }
+
+    @include can-hover {
+        &:hover .badge {
+            opacity: 1;
+        }
+    }
+}
+
+// Always there on touch screens, where there is no hover.
+.badge {
+    @include typo-mono;
+
+    position: absolute;
+    inset-block-end: 8px;
+    inset-inline-end: 8px;
+    padding: 4px 8px;
+    color: $white;
+    background-color: $black;
+    opacity: 1;
+    transition: opacity 0.2s;
+
+    @include can-hover {
+        opacity: 0;
+    }
+}
+
+// Under the Codrops frame, whose height App.vue measures.
+.bar {
+    @include typo-mono;
+
+    position: absolute;
+    inset-block-start: var(--frame-block-size, 0px);
+    inset-inline: 0;
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px;
+    color: $white;
+
+    @include layout-md {
+        padding: 0 24px;
+    }
+
+    // The bar's empty space does not hide the canvas: only the button takes the pointer.
+    pointer-events: none;
+
+    > * {
+        pointer-events: auto;
+    }
+}
+
+// Same chip as the tile labels: readable over a white stage too.
+.title {
+    padding: 4px 6px;
+    background-color: $black;
+}
+
+// Over the graph and the zoomed stage alike.
+.generate {
+    position: absolute;
+    inset-block-end: 16px;
+    inset-inline-end: 16px;
+
+    @include layout-md {
+        inset-block-end: 24px;
+        inset-inline-end: 24px;
+    }
+}
+
+// The keyboard shortcut of "Generate variant": not on a phone or a touch screen, where there is no keyboard.
+.shortcut {
+    @include touch-or-mobile {
+        display: none;
+    }
+}

@@ -1,0 +1,11 @@
+@use "../shared" as *;
+
+.fade-enter-active,
+.fade-leave-active {
+    transition: opacity 0.3s $ease-in-sine;
+}
+
+.fade-enter,
+.fade-leave-to {
+    opacity: 0;
+}

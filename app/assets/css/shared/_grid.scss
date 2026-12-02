@@ -1,0 +1,97 @@
+@use "sass:map";
+@use "./variables" as *;
+@use "./responsive" as *;
+@use "./functions" as *;
+
+$sizes: (
+    "desktop": (
+        "cols": 24,
+        "gutterRow": 0,
+        "gutterCol": 0.8rem,
+        "margin": 0,
+    ),
+    "mobile": (
+        "cols": 6,
+        "gutterRow": 0,
+        "gutterCol": 0.8rem,
+        "margin": 0,
+    ),
+);
+
+@mixin grid-container() {
+    --grid-size: #{map.get($sizes, "mobile", "cols")};
+    --grid-gutter-row: #{map.get($sizes, "mobile", "gutterRow")};
+    --grid-gutter-col: #{map.get($sizes, "mobile", "gutterCol")};
+    --grid-margin: #{map.get($sizes, "mobile", "margin")};
+
+    container-name: grid;
+    container-type: inline-size;
+
+    @include layout-lg {
+        --grid-size: #{map.get($sizes, "desktop", "cols")};
+        --grid-gutter-row: #{map.get($sizes, "desktop", "gutterRow")};
+        --grid-gutter-col: #{map.get($sizes, "desktop", "gutterCol")};
+        --grid-margin: #{map.get($sizes, "desktop", "margin")};
+    }
+}
+
+@mixin grid($size, $gutterRow: 0, $gutterCol: 0, $margin: 0) {
+    @include grid-container;
+
+    display: grid;
+    grid-template-columns: repeat(var(--grid-size), 1fr);
+    gap: var(--grid-gutter-row, 0) var(--grid-gutter-col, 0);
+
+    @if $margin {
+        margin-inline: var(--grid-margin) var(--grid-margin);
+    }
+}
+
+@mixin grid-mobile() {
+    @include grid(
+        map.get($sizes, "mobile", "cols"),
+        map.get($sizes, "mobile", "gutterRow"),
+        map.get($sizes, "mobile", "gutterCol"),
+        map.get($sizes, "mobile", "margin")
+    );
+}
+
+@mixin grid-desktop() {
+    @include grid(
+        map.get($sizes, "desktop", "cols"),
+        map.get($sizes, "desktop", "gutterRow"),
+        map.get($sizes, "desktop", "gutterCol"),
+        map.get($sizes, "desktop", "margin")
+    );
+}
+
+@mixin grid-responsive {
+    @include grid-mobile;
+
+    @include layout-lg {
+        @include grid-desktop;
+    }
+}
+
+@mixin sub-grid($size: 12, $gutterRow, $gutterCol) {
+    --grid-size: #{$size};
+    --grid-gutter-col: #{$gutterCol};
+    --grid-gutter-row: #{$gutterRow};
+
+    display: grid;
+    grid-template-columns: repeat(var(--grid-size), 1fr);
+    grid-column: span #{$size};
+    gap: var(--grid-gutter-row, 0) var(--grid-gutter-col, 0);
+}
+
+@mixin sub-grid-desktop($size: 12) {
+    @include sub-grid($size, map.get($sizes, "desktop", "gutterRow"), map.get($sizes, "desktop", "gutterCol"));
+}
+
+@mixin sub-grid-mobile($size: 2) {
+    @include sub-grid($size, map.get($sizes, "mobile", "gutterRow"), map.get($sizes, "mobile", "gutterCol"));
+}
+
+@function col-size-cqi($span: 1) {
+    @return calc(((100cqi - var(--grid-gutter-col) * (var(--grid-size) - 1)) / var(--grid-size)) * $span + var(--grid-gutter-col) * ($span - 1));
+}

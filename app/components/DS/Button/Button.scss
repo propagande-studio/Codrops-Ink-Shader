@@ -1,0 +1,50 @@
+.button {
+    @include typo-mono;
+
+    --padding-block: #{$spacing-12};
+    --padding-inline: #{$spacing-24};
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--padding-block) var(--padding-inline);
+    color: $white;
+    text-decoration: none;
+    cursor: pointer;
+    background-color: $primary;
+    border: 1px solid transparent;
+
+    &.is-secondary {
+        color: $black;
+        background-color: $white;
+        border-color: $black;
+    }
+
+    &.size-xs {
+        --padding-block: #{$spacing-8};
+        --padding-inline: #{$spacing-16};
+    }
+
+    &.size-m {
+        --padding-block: #{$spacing-16};
+        --padding-inline: #{$spacing-32};
+    }
+
+    &.size-l {
+        --padding-block: #{$spacing-24};
+        --padding-inline: #{$spacing-48};
+    }
+
+    &:focus-visible {
+        outline: 2px solid $black;
+        outline-offset: 2px;
+    }
+
+    @media (forced-colors: active) {
+        border-color: ButtonText;
+
+        &:focus-visible {
+            outline-color: Highlight;
+        }
+    }
+}
